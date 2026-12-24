@@ -11,6 +11,12 @@ return [
     'base' => 'cyberlink_boutique',
     'utilisateur' => 'root',
     'mot_de_passe' => '',
+    // Seule cette adresse peut devenir le tout premier administrateur (base vide).
+    'admin_initial' => 'cyberlinkafrique0@gmail.com',
+    // EN LIGNE : code secret à taper pour créer ce premier administrateur. À mettre UNIQUEMENT dans
+    // config.local.php sur le serveur, ex. 'code_installation' => 'une-phrase-longue-et-secrete'.
+    'code_installation' => '',
+
     // Durée d'une session sur un appareil (prolongée à chaque utilisation).
     'duree_session_jours' => 60,
 

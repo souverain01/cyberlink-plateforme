@@ -441,9 +441,26 @@ function inscription(object $c): array
         noter_echec($email);
         throw new ErreurApi(409, 'Ce compte existe déjà : utilisez « Se connecter » ou « Mot de passe oublié ».', 'existe');
     }
-    // Tout premier compte (aucun administrateur) : il devient administrateur, sans code.
+    // Tout premier compte (aucun administrateur) : seule l'adresse prévue (« admin_initial ») le devient.
+    // Sur un site en ligne, il faut en plus le « code_installation » noté dans config.local.php du serveur :
+    // sinon le premier visiteur à connaître l'adresse pourrait prendre la place de l'administrateur.
     // Sinon, le code OTP reçu par e-mail prouve que la personne possède l'adresse.
-    $installation = !req("SELECT 1 FROM membres WHERE role = 'admin' AND actif = 1 FOR UPDATE")->fetchColumn();
+    $installation = !req("SELECT 1 FROM membres WHERE role = 'admin' AND actif = 1 FOR UPDATE")->fetchColumn()
+        && admin_initial_permis($email);
+    if ($installation && !requete_locale()) {
+        $attendu = (string) (config()['code_installation'] ?? '');
+        if ($attendu === '' || !hash_equals($attendu, trim((string) ($c->codeInstallation ?? '')))) {
+            $pdo->rollBack();
+            noter_echec($email);
+            throw new ErreurApi(
+                400,
+                $attendu === ''
+                    ? 'Installation fermée : ajoutez « code_installation » dans config.local.php sur le serveur.'
+                    : 'Code d’installation incorrect.',
+                'code',
+            );
+        }
+    }
     if (!$installation) {
         if (trim((string) ($c->otp ?? '')) === '') {
             $pdo->rollBack();
@@ -512,9 +529,22 @@ function creer_code_connexion(string $email, int $minutes): string
 }
 
 /** Tant qu'il n'y a aucun administrateur actif, le compte qui vient d'être créé le devient. */
+/** Seule l'adresse « admin_initial » (config.php) peut devenir le tout premier administrateur. */
+function admin_initial_permis(string $email): bool
+{
+    $prevue = trim((string) (config()['admin_initial'] ?? ''));
+    return $prevue === '' || email_canonique($prevue) === email_canonique($email);
+}
+
+/** Appel fait depuis le PC même qui héberge le serveur (Laragon) : pas besoin du code d'installation. */
+function requete_locale(): bool
+{
+    return in_array((string) ($_SERVER['REMOTE_ADDR'] ?? ''), ['127.0.0.1', '::1'], true);
+}
+
 function premier_administrateur(string $email, string $nom = ''): bool
 {
-    if (req("SELECT 1 FROM membres WHERE role = 'admin' AND actif = 1 FOR UPDATE")->fetchColumn()) {
+    if (req("SELECT 1 FROM membres WHERE role = 'admin' AND actif = 1 FOR UPDATE")->fetchColumn() || !admin_initial_permis($email)) {
         return false;
     }
     req(

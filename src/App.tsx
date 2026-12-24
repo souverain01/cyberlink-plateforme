@@ -1,44 +1,9 @@
-import { useEffect, useRef, useState, type ComponentType } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState, type ComponentType } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { motion } from 'motion/react'
 import { TransitionOnglet } from './components/TransitionOnglet'
-import {
-  FileText,
-  Globe,
-  LogOut,
-  ShieldAlert,
-  Store,
-  UserCog,
-  Users,
-  ExternalLink,
-  type LucideIcon,
-} from 'lucide-react'
-import Accueil from './pages/Accueil'
-import Caisse from './pages/Caisse'
-import Stock from './pages/Stock'
-import Depenses from './pages/Depenses'
-import Personnel from './pages/Personnel'
-import Presences from './pages/Presences'
-import Salaires from './pages/Salaires'
-import VitrineGestion from './pages/VitrineGestion'
-import Sauvegarde from './pages/Sauvegarde'
-import Demandes from './pages/Demandes'
-import Clients from './pages/Clients'
-import Devis from './pages/Devis'
-import Factures from './pages/Factures'
-import Emettre from './pages/Emettre'
-import Interventions from './pages/Interventions'
-import Maintenance from './pages/Maintenance'
-import Retours from './pages/Retours'
-import Projets from './pages/Projets'
-import RendezVous from './pages/RendezVous'
-import EspaceClient from './pages/EspaceClient'
-import EspaceMembre from './pages/EspaceMembre'
-import Taches from './pages/Taches'
-import Inscriptions from './pages/Inscriptions'
+import { FileText, Globe, LogOut, ShieldAlert, Store, UserCog, Users, House, type LucideIcon } from 'lucide-react'
 import Vitrine from './pages/Vitrine'
-import Connexion from './pages/Connexion'
-import Comptes from './pages/Comptes'
 import { adresseVerifiee, modificationsEnAttente, seDeconnecter, useProfil, useSession } from './lib/compte'
 import { FormulaireCode, MonCompte } from './components/AccesCompte'
 import { ProfilContexte, aLeDroit, type Droit, type Profil } from './lib/droits'
@@ -48,11 +13,38 @@ import { Cloche } from './components/Cloche'
 import { useAlertes, type Alerte } from './lib/alertes'
 import { aTraiter, dejaComptee, marquerVues, useVues } from './lib/vues'
 import { useConfirmation } from './components/hooks'
-import { supabase } from './lib/enLigne'
+import { serveurAbsent, supabase } from './lib/enLigne'
 import { synchroniser, useEtatSync } from './lib/sync'
 import { db } from './lib/db'
 import { echeance } from './lib/statuts'
 import { jour } from './lib/format'
+
+// Gestion et espaces : chargés seulement quand on les ouvre (l'accueil du site s'affiche bien plus vite).
+const Accueil = lazy(() => import('./pages/Accueil'))
+const Caisse = lazy(() => import('./pages/Caisse'))
+const Stock = lazy(() => import('./pages/Stock'))
+const Depenses = lazy(() => import('./pages/Depenses'))
+const Personnel = lazy(() => import('./pages/Personnel'))
+const Presences = lazy(() => import('./pages/Presences'))
+const Salaires = lazy(() => import('./pages/Salaires'))
+const VitrineGestion = lazy(() => import('./pages/VitrineGestion'))
+const Sauvegarde = lazy(() => import('./pages/Sauvegarde'))
+const Demandes = lazy(() => import('./pages/Demandes'))
+const Clients = lazy(() => import('./pages/Clients'))
+const Devis = lazy(() => import('./pages/Devis'))
+const Factures = lazy(() => import('./pages/Factures'))
+const Emettre = lazy(() => import('./pages/Emettre'))
+const Interventions = lazy(() => import('./pages/Interventions'))
+const Maintenance = lazy(() => import('./pages/Maintenance'))
+const Retours = lazy(() => import('./pages/Retours'))
+const Projets = lazy(() => import('./pages/Projets'))
+const RendezVous = lazy(() => import('./pages/RendezVous'))
+const EspaceClient = lazy(() => import('./pages/EspaceClient'))
+const EspaceMembre = lazy(() => import('./pages/EspaceMembre'))
+const Taches = lazy(() => import('./pages/Taches'))
+const Inscriptions = lazy(() => import('./pages/Inscriptions'))
+const Connexion = lazy(() => import('./pages/Connexion'))
+const Comptes = lazy(() => import('./pages/Comptes'))
 
 /** Chaque onglet demande un droit : sans lui, l'onglet n'apparaît pas. */
 /** `droit` : un seul droit, ou une liste (l'un d'eux suffit). */
@@ -170,8 +162,10 @@ export default function App() {
   }, [])
 
   return (
-    <>
-      {hash.startsWith('gestion') ? (
+    <Suspense fallback={<Chargement />}>
+      {serveurAbsent && (hash.startsWith('gestion') || hash.startsWith('/espace') || hash.startsWith('/membre')) ? (
+        <ServeurAbsent />
+      ) : hash.startsWith('gestion') ? (
         <Gestion vue={hash.split('/')[1] || 'accueil'} />
       ) : hash.startsWith('/espace') ? (
         <EspaceClient />
@@ -182,7 +176,38 @@ export default function App() {
       )}
       {/* Le slogan défile sur le site public ; la gestion et les espaces gardent tout l'écran. */}
       {!hash.startsWith('gestion') && !hash.startsWith('/espace') && !hash.startsWith('/membre') && <BandeauSlogan />}
-    </>
+    </Suspense>
+  )
+}
+
+/** Pendant le chargement d'une page (quelques instants, la première fois seulement). */
+function Chargement() {
+  return (
+    <div className="grid min-h-[50dvh] place-items-center text-muet" role="status">
+      <span className="size-8 animate-spin rounded-full border-3 border-marque/25 border-t-marque" />
+    </div>
+  )
+}
+
+/** Site public sans serveur (ex. GitHub Pages) : la gestion et les espaces restent fermés. */
+function ServeurAbsent() {
+  return (
+    <div className="grid min-h-dvh place-items-center bg-carte p-4">
+      <div className="w-full max-w-md rounded-3xl bg-fond p-7 text-center shadow-xl">
+        <ShieldAlert className="mx-auto size-12 text-accent" />
+        <h1 className="mt-3 font-titre text-2xl">Espace momentanément fermé</h1>
+        <p className="mt-2 text-muet">
+          Cet espace ouvrira dès que le serveur de Cyberlink Afrique sera en ligne. En attendant, contactez-nous sur
+          WhatsApp.
+        </p>
+        <a
+          href="#/"
+          className="mt-5 inline-flex min-h-11 items-center rounded-full bg-marque px-5 font-semibold text-white"
+        >
+          Retour à l’accueil
+        </a>
+      </div>
+    </div>
   )
 }
 
@@ -320,12 +345,14 @@ function GestionCadre({
           <div className="flex items-center gap-1 text-sm sm:gap-3">
             <IndicateurSync />
             <Cloche alertes={alertes} cle={profil.email} />
+            {/* Retour au site public, visible aussi sur téléphone (dans le même onglet). */}
             <a
               href="#/"
-              target="_blank"
-              className="hidden min-h-11 items-center gap-1.5 font-semibold text-marque sm:flex"
+              title="Retour au site"
+              className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 font-semibold text-marque"
             >
-              Voir le site <ExternalLink className="size-4" />
+              <House className="size-5 sm:size-4" />
+              <span className="hidden sm:inline">Voir le site</span>
             </a>
             {connecte && (
               <span className="flex items-center rounded-full bg-carte">
@@ -403,7 +430,9 @@ function GestionCadre({
       </header>
       <main className="mx-auto max-w-[1240px] px-[max(4vw,16px)] pt-5 pb-32 md:pt-6 md:pb-16">
         <TransitionOnglet key={active.id} cle={active.id}>
-          <active.Page />
+          <Suspense fallback={<Chargement />}>
+            <active.Page />
+          </Suspense>
         </TransitionOnglet>
       </main>
       <BarreMobile groupes={groupes} groupe={groupe} compteurs={compteurs} />

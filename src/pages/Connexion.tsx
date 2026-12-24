@@ -34,7 +34,10 @@ export default function Connexion() {
     setAttente(true)
     if (ecran === 'connexion') setErreur((await seConnecter(email, mdp)) ?? '')
     else if (mdp !== String(f.get('confirmation') ?? '')) setErreur('Les deux mots de passe sont différents.')
-    else setErreur((await creerMotDePasse(email, mdp)) ?? '')
+    else
+      setErreur(
+        (await creerMotDePasse(email, mdp, undefined, undefined, texte(f.get('codeInstallation')) || undefined)) ?? '',
+      )
     setAttente(false)
   }
 
@@ -89,7 +92,7 @@ export default function Connexion() {
           <form onSubmit={valider}>
             <p className="mb-5 text-sm text-muet">
               {ecran === 'installation'
-                ? 'Aucun administrateur n’existe encore : ce premier compte le devient.'
+                ? 'Aucun administrateur n’existe encore : le compte de l’adresse prévue (cyberlinkafrique0@gmail.com) le devient.'
                 : google
                   ? 'Connectez-vous avec le compte Google que l’administrateur a autorisé.'
                   : 'Connectez-vous pour accéder à la boutique.'}
@@ -148,6 +151,11 @@ export default function Connexion() {
                       required
                       className={inputCls}
                     />
+                  </Champ>
+                )}
+                {ecran === 'installation' && (
+                  <Champ label="Code d’installation (site en ligne : noté dans config.local.php)">
+                    <input name="codeInstallation" autoComplete="off" className={inputCls} />
                   </Champ>
                 )}
                 {erreur && (

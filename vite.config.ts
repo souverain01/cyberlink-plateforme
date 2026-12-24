@@ -6,7 +6,7 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   // Chemins relatifs : l'application marche aussi dans un sous-dossier (ex. Laragon : localhost/gestion-boutique/).
-  base: '/cyberlink-plateforme/',
+  base: './',
   plugins: [
     react(),
     tailwindcss(),

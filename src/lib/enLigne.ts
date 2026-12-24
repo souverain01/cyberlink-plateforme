@@ -10,6 +10,19 @@
 
 const adresse = (import.meta.env.VITE_API_URL as string | undefined)?.trim()
 
+/**
+ * Sans serveur, l'application tourne « sur cet appareil » (gestion ouverte sans connexion, pour un essai).
+ * C'est permis uniquement sur le PC ou le réseau local : sur un site public (GitHub Pages, hébergeur…)
+ * sans serveur, la gestion et les espaces restent fermés, sinon n'importe qui y entrerait.
+ */
+const hote = location.hostname
+export const serveurAbsent =
+  !adresse &&
+  location.protocol !== 'file:' &&
+  !/^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)$/.test(hote) &&
+  !hote.endsWith('.local') &&
+  !hote.endsWith('.test')
+
 /** Session gardée sur l'appareil : une fois connecté, l'application marche hors connexion. */
 export interface Session {
   access_token: string
@@ -169,7 +182,13 @@ export interface ClientEnLigne {
     signInWithPassword: (i: { email: string; password: string }) => Promise<Reponse>
     /** `code` : code de connexion donné par l'administrateur (ou reçu par e-mail). */
     /** `otp` : code à 6 chiffres reçu par e-mail pour créer son compte. */
-    signUp: (i: { email: string; password: string; code?: string; otp?: string }) => Promise<Reponse>
+    signUp: (i: {
+      email: string
+      password: string
+      code?: string
+      otp?: string
+      codeInstallation?: string
+    }) => Promise<Reponse>
     /** Jeton d'identité renvoyé par le bouton « Se connecter avec Google ». */
     signInWithGoogle: (credential: string) => Promise<Reponse>
     signOut: (o?: { scope?: string }) => Promise<{ error: null }>
@@ -193,7 +212,8 @@ export const supabase: ClientEnLigne | null = adresse
           return { data: { subscription: { unsubscribe: () => void ecouteurs.delete(f) } } }
         },
         signInWithPassword: ({ email, password }) => ouvrir('connexion', { email, motDePasse: password }),
-        signUp: ({ email, password, code, otp }) => ouvrir('inscription', { email, motDePasse: password, code, otp }),
+        signUp: ({ email, password, code, otp, codeInstallation }) =>
+          ouvrir('inscription', { email, motDePasse: password, code, otp, codeInstallation }),
         signInWithGoogle: (credential) => ouvrir('google', { credential }),
         signOut: async () => {
           if (navigator.onLine) await appeler('deconnexion')

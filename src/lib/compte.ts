@@ -121,11 +121,12 @@ export async function creerMotDePasse(
   motDePasse: string,
   code?: string,
   otp?: string,
+  codeInstallation?: string,
 ): Promise<string | null> {
   if (!supabase) return 'La base en ligne n’est pas configurée.'
   if (!navigator.onLine) return 'Cette étape demande Internet.'
   if (motDePasse.length < MDP_MIN) return `Le mot de passe doit faire au moins ${MDP_MIN} caractères.`
-  const { error } = await supabase.auth.signUp({ email, password: motDePasse, code, otp })
+  const { error } = await supabase.auth.signUp({ email, password: motDePasse, code, otp, codeInstallation })
   return error ? error.message : null
 }
 

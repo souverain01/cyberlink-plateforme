@@ -5,10 +5,39 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#2b3990" />
+    <meta
+      name="description"
+      content="Cyberlink Afrique : vidéosurveillance, réseaux, informatique, installation et maintenance au Burkina Faso."
+    />
     <title>Cyberlink Afrique</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Écran affiché tout de suite, le temps que le site se charge (remplacé dès qu'il est prêt). -->
+      <div
+        style="position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 30% 20%, #3b2a8f 0%, #0d1647 60%)"
+      >
+        <div style="text-align: center">
+          <img
+            src="./logo.png"
+            alt="Cyberlink Afrique"
+            width="180"
+            height="62"
+            style="background: #fff; border-radius: 14px; padding: 8px 12px"
+          />
+          <div
+            style="margin: 22px auto 0; width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.2); border-top-color: #fff; animation: tourne 0.9s linear infinite"
+          ></div>
+        </div>
+      </div>
+      <style>
+        @keyframes tourne {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+      </style>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

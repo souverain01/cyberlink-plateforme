@@ -35,7 +35,8 @@ export function useDefilementFluide() {
     }
   }, [])
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    // Écrans tactiles : le défilement natif du téléphone est plus fluide (Lenis y causait des à-coups).
+    if (matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches) return
     lenis = new Lenis({ duration: 1.15, smoothWheel: true })
     lenis.on('scroll', ScrollTrigger.update)
     const tic = (temps: number) => lenis?.raf(temps * 1000)

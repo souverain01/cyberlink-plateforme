@@ -9,7 +9,7 @@ import {
   type Retour,
 } from './db'
 import { maintenant } from './format'
-import { TABLE_EN_LIGNE, supabase } from './enLigne'
+import { TABLE_EN_LIGNE, serveurAbsent, supabase } from './enLigne'
 
 export interface DonneesVitrine {
   infos: InfosVitrine
@@ -112,6 +112,8 @@ export function useDonneesVitrine(): DonneesVitrine | null {
 export async function envoyerDemande(d: Omit<Demande, 'id' | 'date' | 'traitee'>): Promise<boolean> {
   const demande: Demande = { ...d, id: nouvelId(), date: maintenant(), traitee: false }
   if (!supabase) {
+    // Site public sans serveur : la demande ne doit pas faire croire qu'elle est partie.
+    if (serveurAbsent) return false
     await db.demandes.add(demande)
     return true
   }

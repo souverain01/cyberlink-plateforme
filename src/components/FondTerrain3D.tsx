@@ -24,7 +24,9 @@ export function FondTerrain3D({ photos, section }: { photos: string[]; section: 
   useEffect(() => {
     const el = boite.current
     const zone = section.current
-    if (!el || !zone || !webglDisponible()) return
+    // Téléphones et tablettes : pas de 3D (lourde à télécharger et à calculer), le fond photo suffit.
+    const appareilLeger = matchMedia('(pointer: coarse)').matches || innerWidth < 1024
+    if (!el || !zone || appareilLeger || !webglDisponible()) return
     const mouvementReduit = matchMedia('(prefers-reduced-motion: reduce)').matches
     let scene: Scene3D | null = null
     let annule = false
