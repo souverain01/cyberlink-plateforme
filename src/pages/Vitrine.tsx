@@ -4,6 +4,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   Briefcase,
+  Building2,
+  Camera,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -13,7 +15,9 @@ import {
   MapPin,
   Menu,
   MessageCircle,
+  Music2,
   Phone,
+  Play,
   Quote,
   ShoppingBag,
   Sparkles,
@@ -24,6 +28,7 @@ import {
 import type { Realisation, Retour } from '../lib/db'
 import { useDonneesVitrine, type DonneesVitrine } from '../lib/vitrineDonnees'
 import { lienWhatsapp } from '../lib/format'
+import { ENTREPRISE } from '../lib/entreprise'
 import { FormulaireDemandeService } from '../components/DemandeService'
 import { FormulaireDemande } from '../components/FormulaireDemande'
 import { Apparition, Compteur } from '../components/anime'
@@ -784,54 +789,176 @@ function SectionDevis({
   )
 }
 
+/** Réseaux sociaux renseignés dans « Site internet » (les vides ne s'affichent pas). */
+function reseauxDe(infos: DonneesVitrine['infos']) {
+  return [
+    infos.facebook && {
+      nom: 'Facebook',
+      lien: infos.facebook,
+      couleur: 'bg-[#1877f2]',
+      icone: <b className="text-xl">f</b>,
+    },
+    infos.instagram && {
+      nom: 'Instagram',
+      lien: infos.instagram,
+      couleur: 'bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af]',
+      icone: <Camera className="size-5" />,
+    },
+    infos.tiktok && { nom: 'TikTok', lien: infos.tiktok, couleur: 'bg-black', icone: <Music2 className="size-5" /> },
+    infos.linkedin && { nom: 'LinkedIn', lien: infos.linkedin, couleur: 'bg-[#0a66c2]', icone: <b>in</b> },
+    infos.youtube && {
+      nom: 'YouTube',
+      lien: infos.youtube,
+      couleur: 'bg-[#ff0000]',
+      icone: <Play className="size-5" />,
+    },
+  ].filter(Boolean) as { nom: string; lien: string; couleur: string; icone: ReactNode }[]
+}
+
 function Contact({ donnees: { infos } }: { donnees: DonneesVitrine }) {
-  const cartes = [
-    infos.telephone && {
-      icone: Phone,
-      titre: 'Téléphone',
-      valeur: infos.telephone,
-      lien: `tel:${infos.telephone.replace(/\s/g, '')}`,
-    },
-    infos.whatsapp && {
-      icone: MessageCircle,
-      titre: 'WhatsApp',
-      valeur: infos.whatsapp,
-      lien: lienWhatsapp(infos.whatsapp),
-    },
-    infos.email && { icone: Mail, titre: 'E-mail', valeur: infos.email, lien: `mailto:${infos.email}` },
-    infos.adresse && {
-      icone: MapPin,
-      titre: 'Adresse',
-      valeur: infos.adresse,
-      detail: infos.horaires,
-      lien: `https://www.google.com/maps/search/${encodeURIComponent(infos.adresse)}`,
-    },
-  ].filter(Boolean) as { icone: typeof Phone; titre: string; valeur: string; detail?: string; lien: string }[]
-  if (!cartes.length) return null
+  // Tous les numéros imprimés sur les factures, plus celui du site s'il est différent.
+  const chiffres = (t: string) => t.replace(/\D/g, '').slice(-8)
+  const telephones = [infos.telephone, ...ENTREPRISE.telephones].filter(
+    (t, i, liste) => t && liste.findIndex((x) => chiffres(x) === chiffres(t)) === i,
+  )
+  const reseaux = reseauxDe(infos)
+  const carte =
+    'group block h-full rounded-3xl border border-ligne bg-carte p-6 break-words transition-shadow hover:shadow-xl'
+  const pastille =
+    'grid size-12 place-items-center rounded-2xl text-white transition group-hover:rotate-6 group-hover:text-nuit'
 
   return (
     <section id="contact" className={`${CONTENU} scroll-mt-20 py-24`}>
       <TitreSection surtitre="Contact" titre="Nous trouver, nous joindre" />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {cartes.map(({ icone: Icone, titre, valeur, detail, lien }, i) => (
-          <Apparition key={titre} delai={i * 0.08}>
-            <motion.a
-              href={lien}
-              target={lien.startsWith('http') ? '_blank' : undefined}
-              rel="noreferrer"
-              whileHover={{ y: -6 }}
-              className="group block h-full rounded-3xl border border-ligne bg-carte p-6 break-words transition-shadow hover:shadow-xl"
-            >
-              <span className="grid size-12 place-items-center rounded-2xl bg-marque text-white transition group-hover:rotate-6 group-hover:bg-accent group-hover:text-nuit">
-                <Icone className="size-6" />
+        <Apparition>
+          <div className={carte}>
+            <span className={`${pastille} bg-marque group-hover:bg-accent`}>
+              <Phone className="size-6" />
+            </span>
+            <span className="mt-5 block text-sm font-semibold text-muet">Téléphone</span>
+            {telephones.map((t) => (
+              <a
+                key={t}
+                href={`tel:${t.replace(/[^\d+]/g, '')}`}
+                className="mt-1 flex min-h-9 items-center font-semibold hover:text-marque"
+              >
+                {t}
+              </a>
+            ))}
+          </div>
+        </Apparition>
+        <Apparition delai={0.08}>
+          <motion.a
+            href={lienWhatsapp(infos.whatsapp)}
+            target="_blank"
+            rel="noreferrer"
+            whileHover={{ y: -6 }}
+            className={carte}
+          >
+            <span className={`${pastille} bg-[#25d366] group-hover:bg-accent`}>
+              <MessageCircle className="size-6" />
+            </span>
+            <span className="mt-5 block text-sm font-semibold text-muet">WhatsApp</span>
+            <span className="mt-1 block font-semibold">{infos.whatsapp}</span>
+            <span className="mt-1 block text-sm text-muet">Écrivez-nous, réponse rapide</span>
+          </motion.a>
+        </Apparition>
+        <Apparition delai={0.16}>
+          <motion.a href={`mailto:${infos.email}`} whileHover={{ y: -6 }} className={carte}>
+            <span className={`${pastille} bg-marque group-hover:bg-accent`}>
+              <Mail className="size-6" />
+            </span>
+            <span className="mt-5 block text-sm font-semibold text-muet">E-mail</span>
+            <span className="mt-1 block font-semibold lg:text-[15px] lg:tracking-tight">{infos.email}</span>
+          </motion.a>
+        </Apparition>
+        <Apparition delai={0.24}>
+          <motion.a
+            href={`https://www.google.com/maps/search/${encodeURIComponent(infos.adresse)}`}
+            target="_blank"
+            rel="noreferrer"
+            whileHover={{ y: -6 }}
+            className={carte}
+          >
+            <span className={`${pastille} bg-marque group-hover:bg-accent`}>
+              <MapPin className="size-6" />
+            </span>
+            <span className="mt-5 block text-sm font-semibold text-muet">Adresse</span>
+            <span className="mt-1 block font-semibold">{infos.adresse}</span>
+            {infos.horaires && (
+              <span className="mt-1 flex items-center gap-1.5 text-sm text-muet">
+                <Clock className="size-4 shrink-0" /> {infos.horaires}
               </span>
-              <span className="mt-5 block text-sm font-semibold text-muet">{titre}</span>
-              <span className="mt-1 block font-semibold">{valeur}</span>
-              {detail && <span className="mt-1 block text-sm text-muet">{detail}</span>}
-            </motion.a>
-          </Apparition>
-        ))}
+            )}
+            <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-marque">
+              Voir sur la carte <ArrowUpRight className="size-4" />
+            </span>
+          </motion.a>
+        </Apparition>
       </div>
+
+      <Apparition delai={0.1}>
+        <div className="mt-8 grid gap-5 rounded-3xl border border-ligne bg-carte p-6 lg:grid-cols-[1fr_auto] lg:items-center">
+          {/* Mentions reprises des factures : l'entreprise est identifiable et vérifiable. */}
+          <div className="flex gap-4">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-nuit text-white">
+              <Building2 className="size-6" />
+            </span>
+            <div className="text-sm">
+              <b className="block text-base">{ENTREPRISE.raisonSociale}</b>
+              <span className="block text-muet">{ENTREPRISE.activite}</span>
+              <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-muet">
+                <span>
+                  Siège : <b className="text-encre">{ENTREPRISE.siege}</b>
+                </span>
+                <span>
+                  IFU : <b className="text-encre">{ENTREPRISE.ifu}</b>
+                </span>
+                <span>
+                  RCCM : <b className="text-encre">{ENTREPRISE.rccm}</b>
+                </span>
+              </span>
+            </div>
+          </div>
+          <div>
+            <span className="mb-2 block text-sm font-semibold text-muet">Suivez-nous</span>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={lienWhatsapp(infos.whatsapp)}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="WhatsApp"
+                title="WhatsApp"
+                className="grid size-11 place-items-center rounded-full bg-[#25d366] text-white transition hover:-translate-y-1"
+              >
+                <MessageCircle className="size-5" />
+              </a>
+              {reseaux.map((r) => (
+                <a
+                  key={r.nom}
+                  href={r.lien}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={r.nom}
+                  title={r.nom}
+                  className={`grid size-11 place-items-center rounded-full text-white transition hover:-translate-y-1 ${r.couleur}`}
+                >
+                  {r.icone}
+                </a>
+              ))}
+              <a
+                href={`mailto:${infos.email}`}
+                aria-label="E-mail"
+                title="E-mail"
+                className="grid size-11 place-items-center rounded-full bg-marque text-white transition hover:-translate-y-1"
+              >
+                <Mail className="size-5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </Apparition>
     </section>
   )
 }

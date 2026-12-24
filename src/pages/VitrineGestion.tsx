@@ -75,6 +75,11 @@ export default function VitrineGestion() {
       email: val('email'),
       adresse: val('adresse'),
       horaires: val('horaires'),
+      facebook: val('facebook'),
+      instagram: val('instagram'),
+      tiktok: val('tiktok'),
+      linkedin: val('linkedin'),
+      youtube: val('youtube'),
       alerteWhatsappCle: val('alerteWhatsappCle'),
     })
     afficher('Informations de la vitrine enregistrées')
@@ -199,6 +204,22 @@ export default function VitrineGestion() {
             <Champ label="Adresse">
               <input name="adresse" className={inputCls} defaultValue={site.adresse} />
             </Champ>
+            <p className="mb-2 text-sm font-semibold">Réseaux sociaux (adresse complète de la page, vide = caché)</p>
+            <div className="grid gap-x-3 sm:grid-cols-2">
+              {(
+                [
+                  ['facebook', 'Facebook', 'https://www.facebook.com/…'],
+                  ['instagram', 'Instagram', 'https://www.instagram.com/…'],
+                  ['tiktok', 'TikTok', 'https://www.tiktok.com/@…'],
+                  ['linkedin', 'LinkedIn', 'https://www.linkedin.com/company/…'],
+                  ['youtube', 'YouTube', 'https://www.youtube.com/@…'],
+                ] as const
+              ).map(([nom, label, exemple]) => (
+                <Champ key={nom} label={label}>
+                  <input name={nom} type="url" className={inputCls} defaultValue={site[nom]} placeholder={exemple} />
+                </Champ>
+              ))}
+            </div>
             <Bouton>Enregistrer les informations</Bouton>
           </form>
         </Carte>

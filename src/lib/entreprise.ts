@@ -7,6 +7,10 @@ export const ENTREPRISE = {
   ifu: '00290512Z',
   rccm: 'BF-OHG-01-2025-B12-00469',
   contacts: '(+226) 05 54 65 44 / 03 90 64 60 / 79 72 11 43',
+  /** Les mêmes numéros, un par un (site vitrine : chacun s'appelle d'un toucher). */
+  telephones: ['+226 05 54 65 44', '+226 03 90 64 60', '+226 79 72 11 43'],
+  /** Numéro WhatsApp par défaut du site (modifiable dans Gestion > Site internet). */
+  whatsapp: '+226 05 54 65 44',
   email: 'cyberlinkafrique0@gmail.com',
   devise: 'Partenaire d’une Afrique connectée et sécurisée',
   responsable: 'Nanama Seydou',

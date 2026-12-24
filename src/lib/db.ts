@@ -195,6 +195,12 @@ export interface InfosVitrine {
   email: string
   adresse: string
   horaires: string
+  /** Pages des réseaux sociaux (adresses complètes, ex. https://www.facebook.com/…), vides = non affichées. */
+  facebook?: string
+  instagram?: string
+  tiktok?: string
+  linkedin?: string
+  youtube?: string
   /**
    * Clé CallMeBot : les commandes de la boutique arrivent automatiquement sur le WhatsApp de l'entreprise.
    * Gardée sur le serveur, qui envoie l'alerte : les visiteurs ne reçoivent que « alerteWhatsapp ».
