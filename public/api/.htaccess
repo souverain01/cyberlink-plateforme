@@ -1,0 +1,10 @@
+# Seul index.php est accessible depuis le navigateur : les réglages et le code restent privés.
+Require all denied
+<Files "index.php">
+  Require all granted
+</Files>
+Options -Indexes
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-store"
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>

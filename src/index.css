@@ -1,0 +1,178 @@
+@import 'tailwindcss';
+
+/* Couleurs et polices de l'application : modifiez-les ici. */
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  /* Titres : Space Grotesk, une police « tech » qui va bien avec le logo. */
+  --font-titre: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
+  /* Codes, numéros de reçus : police à chasse fixe. */
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --color-fond: light-dark(#ffffff, #0a1220);
+  --color-encre: light-dark(#14161a, #e8eef0);
+  --color-muet: light-dark(#5d6670, #93a1a8);
+  --color-marque: light-dark(#2b3990, #6f8cff);
+  --color-marque-doux: light-dark(#eceffa, #161f52);
+  --color-ligne: light-dark(#dde5ef, #22324a);
+  --color-carte: light-dark(#f5f8fc, #101b2e);
+  --color-danger: light-dark(#b3261e, #ff8a80);
+  /* Couleur d'appel (boutons importants du site) et fond sombre du haut de la vitrine. */
+  --color-accent: #29abe2;
+  --color-accent-fonce: #1b8cc0;
+  --color-nuit: #0d1647;
+
+  --animate-defile: defile 40s linear infinite;
+  --animate-flotte: flotte 6s ease-in-out infinite;
+  --animate-halo: halo 2s ease-out infinite;
+
+  @keyframes defile {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes flotte {
+    50% {
+      transform: translateY(-14px);
+    }
+  }
+  @keyframes halo {
+    from {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    to {
+      transform: scale(1.8);
+      opacity: 0;
+    }
+  }
+}
+
+/* Dérive lente des halos colorés du haut de l'accueil. */
+@keyframes derive {
+  50% {
+    transform: translate(70px, 50px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*='animate-[derive'] {
+    animation: none;
+  }
+}
+
+/* Rotation des services en orbite autour du bouclier. */
+@keyframes orbite {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Texte en dégradé multicolore qui ondule (cyan, violet, rose). */
+.texte-arc {
+  background: linear-gradient(90deg, #22d3ee, #a78bfa, #f472b6, #22d3ee);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: arc 6s linear infinite;
+}
+@keyframes arc {
+  to {
+    background-position: 300% 0;
+  }
+}
+
+/* Trait sous le mot qui change dans le slogan. */
+@keyframes soulignement {
+  0% {
+    transform: scaleX(0);
+  }
+  40%,
+  70% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+}
+
+.font-titre {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Moins d'animations pour les personnes qui l'ont demandé dans leur système. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  background: var(--color-fond);
+  color: var(--color-encre);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+}
+
+th {
+  font-weight: 600;
+  padding: 6px;
+}
+td {
+  padding-inline: 6px;
+}
+
+@page recu-a4 {
+  size: A4;
+  margin: 10mm;
+}
+
+/* Impression d'un devis : seule la zone du devis est imprimée. */
+@media print {
+  .page-recu-a4 {
+    page: recu-a4;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .zone-impression,
+  .zone-impression * {
+    visibility: visible;
+  }
+  .zone-impression {
+    position: static !important;
+    inset: auto;
+    overflow: visible !important;
+  }
+  /* Tout ce qui n'est ni le document ni un de ses conteneurs est retiré de la page :
+     plus de pages blanches dues au reste du site. */
+  body:has(.zone-impression) *:not(.zone-impression):not(:has(.zone-impression)):not(.zone-impression *) {
+    display: none !important;
+  }
+  /* Les conteneurs du document ne prennent plus de place. */
+  body:has(.zone-impression) :has(.zone-impression) {
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    border: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+}
