@@ -80,8 +80,11 @@ const COULEURS_ONGLETS_CLAIRES: Record<string, string> = {
 function allerA(id: string, apres?: () => void) {
   return (e: MouseEvent) => {
     e.preventDefault()
-    apres?.()
-    defilerVers(document.getElementById(id))
+    history.replaceState(null, '', `#/${id}`)
+    if (!apres) return defilerVers(document.getElementById(id))
+    // Menu du téléphone : il se replie d'abord (0,3 s), sinon le navigateur annule le défilement.
+    apres()
+    setTimeout(() => defilerVers(document.getElementById(id)), 350)
   }
 }
 

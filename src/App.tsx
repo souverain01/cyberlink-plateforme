@@ -17,7 +17,8 @@ import { serveurAbsent, supabase } from './lib/enLigne'
 import { synchroniser, useEtatSync } from './lib/sync'
 import { db } from './lib/db'
 import { echeance } from './lib/statuts'
-import { jour } from './lib/format'
+import { jour, lienWhatsapp } from './lib/format'
+import { ENTREPRISE } from './lib/entreprise'
 
 // Gestion et espaces : chargés seulement quand on les ouvre (l'accueil du site s'affiche bien plus vite).
 const Accueil = lazy(() => import('./pages/Accueil'))
@@ -197,15 +198,25 @@ function ServeurAbsent() {
         <ShieldAlert className="mx-auto size-12 text-accent" />
         <h1 className="mt-3 font-titre text-2xl">Espace momentanément fermé</h1>
         <p className="mt-2 text-muet">
-          Cet espace ouvrira dès que le serveur de Cyberlink Afrique sera en ligne. En attendant, contactez-nous sur
-          WhatsApp.
+          Cet espace sera disponible très bientôt. En attendant, écrivez-nous sur WhatsApp : nous vous répondons
+          rapidement.
         </p>
-        <a
-          href="#/"
-          className="mt-5 inline-flex min-h-11 items-center rounded-full bg-marque px-5 font-semibold text-white"
-        >
-          Retour à l’accueil
-        </a>
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <a
+            href={lienWhatsapp(ENTREPRISE.whatsapp, 'Bonjour Cyberlink Afrique, ')}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-11 items-center rounded-full bg-[#25d366] px-5 font-semibold text-white"
+          >
+            WhatsApp
+          </a>
+          <a
+            href="#/"
+            className="inline-flex min-h-11 items-center rounded-full bg-marque px-5 font-semibold text-white"
+          >
+            Retour à l’accueil
+          </a>
+        </div>
       </div>
     </div>
   )
