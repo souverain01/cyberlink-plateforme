@@ -162,7 +162,7 @@ export default function VitrineGestion() {
               <Champ label="Téléphone">
                 <input name="telephone" type="tel" className={inputCls} defaultValue={site.telephone} />
               </Champ>
-              <Champ label="WhatsApp (avec indicatif, ex. 22605546544)">
+              <Champ label="WhatsApp (avec indicatif, ex. 22679792949)">
                 <input name="whatsapp" inputMode="tel" className={inputCls} defaultValue={site.whatsapp} />
               </Champ>
               <Champ label="E-mail">
